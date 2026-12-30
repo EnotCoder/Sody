@@ -6,6 +6,6 @@ while True:
     if text == "/exit":
         break
     messages.append({"role": "user", "content": text})
-    r = chat(model="qwen3:8b", messages=messages)
-    print("Qwen:", r.message.content)
+    r = chat(model="llama3.2:1b", messages=messages)
+    print("Нейронка: ", r.message.content)
     messages.append(r.message)
