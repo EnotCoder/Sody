@@ -1,5 +1,7 @@
 # Sody
 
+![prev](img/prev.png)
+
 A simple console chat with a local LLM, written in Python. It runs through [Ollama](https://ollama.com), so it needs no internet connection and no API keys. The conversation is kept in memory, so the model remembers the context of the dialogue.
 
 ## Requirements
