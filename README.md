@@ -1,4 +1,4 @@
-# Sody
+
 
 ![prev](img/prev.png)
 
@@ -72,21 +72,3 @@ Type your messages after the `Вы:` prompt. Enter `/exit` to quit.
 - All messages are stored in the `messages` list with the roles `user` and `assistant`.
 - On every request, the `ollama` library sends the whole list to the local server (`localhost:11434`).
 - The model's reply is appended to the history, so the dialogue keeps its context.
-
-## Changing the model
-
-Edit the model name in `main.py`:
-
-```python
-r = chat(model="llama3.2:3b", messages=messages)
-```
-
-Other options: `gemma3:1b` (lighter), `qwen3:8b` (smarter, but heavier). Each one must be downloaded first with `ollama pull`. `ollama list` shows the installed models.
-
-## Troubleshooting
-
-| Error | Cause and fix |
-|---|---|
-| Connection error | The server is not running. Run `ollama serve` |
-| `model not found (404)` | The model is not downloaded. Run `ollama pull <model>` |
-| Slow responses | The model is running on the CPU. Check `ollama ps` or use a smaller model |
