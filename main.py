@@ -53,10 +53,10 @@ print(f"Использую модель: {MODEL}")
 
 messages = []
 while True:
-    text = input("Вы: ")
+    text = input("You > ")
     if text == "/exit":
         break
     messages.append({"role": "user", "content": text})
     r = chat(model=MODEL, messages=messages)
-    print("Нейронка:", r.message.content)
+    print("Ai bot > ", r.message.content)
 
