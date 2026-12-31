@@ -49,14 +49,16 @@ def pick_model() -> str:
 
 ensure_server()
 MODEL = pick_model()
-print(f"Использую модель: {MODEL}")
+print(f"\nИспользую модель: {MODEL}\n")
 
 messages = []
 while True:
     text = input("You > ")
+    print("\n")
     if text == "/exit":
         break
     messages.append({"role": "user", "content": text})
     r = chat(model=MODEL, messages=messages)
     print("Ai bot > ", r.message.content)
+    print("\n")
 
