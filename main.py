@@ -3,9 +3,27 @@ import subprocess
 import sys
 import time
 
+from rich.console import Console
+from rich.markdown import Markdown
+from rich.panel import Panel
+
 import ollama
 from ollama import chat
+from ollama import list as ollama_list
 
+def choose_model(current):
+    names = [m.model for m in ollama_list().models]
+    if not names:
+        console.print("[red]Нет установленных моделей[/red]")
+        return current
+    for i, name in enumerate(names, 1):
+        mark = " (текущая)" if name == current else ""
+        console.print(f"{i}. {name}{mark}")
+    choice = console.input("Номер модели > ").strip()
+    if choice.isdigit() and 1 <= int(choice) <= len(names):
+        return names[int(choice) - 1]
+    console.print("[yellow]Отмена, модель не изменена[/yellow]")
+    return current
 
 def server_running() -> bool:
     try:
@@ -47,18 +65,28 @@ def pick_model() -> str:
     sys.exit(1)
 
 
+console = Console()
+
 ensure_server()
 MODEL = pick_model()
-print(f"\nИспользую модель: {MODEL}\n")
+console.print(f"\n[bold green]Использую модель:[/bold green] {MODEL}\n")
 
 messages = []
 while True:
-    text = input("You > ")
-    print("\n")
+    text = console.input("[bold cyan]You > [/bold cyan]")
+    
     if text == "/exit":
         break
-    messages.append({"role": "user", "content": text})
-    r = chat(model=MODEL, messages=messages)
-    print("Ai bot > ", r.message.content)
-    print("\n")
+    if text == "/model":
+        MODEL = choose_model(MODEL)
+        console.print(f"Теперь используется: {MODEL}\n")
+        continue
 
+    messages.append({"role": "user", "content": text})
+
+    with console.status("[bold yellow]Думаю...[/bold yellow]"):
+        r = chat(model=MODEL, messages=messages)
+
+    answer = r.message.content
+    messages.append({"role": "assistant", "content": answer})
+    console.print(Panel(Markdown(answer), title="Ai bot", border_style="magenta"))
