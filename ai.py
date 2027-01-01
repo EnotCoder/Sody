@@ -1,40 +1,134 @@
+import random
+import re
+
 import torch
+import torch.nn.functional as F
 
 data = [
+    # про Python
     ("как установить библиотеку через pip", 1),
     ("написал функцию и список на python", 1),
     ("ошибка в цикле for и словаре", 1),
     ("запустил скрипт в venv", 1),
+    ("как работает декоратор в питоне", 1),
+    ("исправил ошибку в коде функции", 1),
+    ("написал скрипт на python для парсинга сайта", 1),
+    ("что такое генератор списков в python", 1),
+    ("импортировал модуль numpy и создал массив", 1),
+    ("класс наследует методы от родителя в питоне", 1),
+    ("traceback показал ошибку в строке кода", 1),
+    ("обновил pip и установил requests", 1),
+    ("как прочитать файл через open в python", 1),
+    ("lambda функция внутри sorted", 1),
+    ("создал виртуальное окружение для проекта", 1),
+    ("библиотека pandas читает csv файл", 1),
+    ("pytorch обучает нейросеть на тензорах", 1),
+    ("как сделать цикл while в питоне", 1),
+    ("отступы в python важны для блока кода", 1),
+    ("написал тесты через pytest", 1),
+    ("исключение try except ловит ошибку", 1),
+    ("строка f string подставляет переменную", 1),
+    ("django и flask это фреймворки на python", 1),
+    ("словарь хранит пары ключ и значение", 1),
+    ("запустил python3 main.py в терминале", 1),
+    ("переменная в питоне не требует типа", 1),
+    ("как распарсить json в python", 1),
+    ("метод append добавляет элемент в список", 1),
+    ("установил зависимости из requirements txt", 1),
+    ("функция возвращает значение через return", 1),
+    ("jupyter notebook запускает ячейки кода", 1),
+    ("срез списка берёт часть элементов", 1),
+    ("как импортировать свой модуль в python", 1),
+    ("скрипт упал с ошибкой импорта", 1),
+    ("написал бота для телеграм на питоне", 1),
+    ("pip install не находит пакет", 1),
+    ("кортеж и множество в python", 1),
+    ("asyncio запускает асинхронные функции", 1),
+    ("объявил класс с методом init", 1),
+    ("отладил программу на python через print", 1),
+    # не про Python
     ("сварил борщ и испёк хлеб", 0),
     ("вчера сыграли в футбол", 0),
     ("купил билеты на море", 0),
     ("посмотрел новый фильм в кино", 0),
+    ("питон проглотил кролика в террариуме", 0),
+    ("змея питон живёт в джунглях", 0),
+    ("монти пайтон смешной британский сериал", 0),
+    ("купил новый ноутбук для работы", 0),
+    ("написал письмо начальнику", 0),
+    ("ошибка в расчётах бухгалтера", 0),
+    ("установил новую дверь на кухне", 0),
+    ("завтра поеду к бабушке в деревню", 0),
+    ("на выходных ходили в поход с палаткой", 0),
+    ("кошка спит на диване весь день", 0),
+    ("купил молоко и яйца в магазине", 0),
+    ("сегодня на улице идёт сильный дождь", 0),
+    ("она записалась на йогу по вечерам", 0),
+    ("читаю интересную книгу про историю", 0),
+    ("мы заказали пиццу на ужин", 0),
+    ("починил велосипед и проехал по парку", 0),
+    ("написал стихотворение о весне", 0),
+    ("цикл стирки в машине закончился", 0),
+    ("в зоопарке видели змей и крокодилов", 0),
+    ("список покупок лежит на столе", 0),
+    ("функция врача проверять здоровье пациентов", 0),
+    ("словарь русского языка стоит на полке", 0),
+    ("класс в школе идёт на экскурсию", 0),
+    ("модуль космического корабля вернулся на землю", 0),
+    ("библиотека открыта до восьми вечера", 0),
+    ("скрипт фильма написал известный режиссёр", 0),
+    ("ключ от квартиры лежит в кармане", 0),
+    ("сыграл на гитаре новую песню", 0),
+    ("врач выписал рецепт от простуды", 0),
+    ("самолёт приземлился в аэропорту вовремя", 0),
+    ("купили новый диван в гостиную", 0),
+    ("команда выиграла матч в баскетбол", 0),
+    ("поливаю цветы на подоконнике", 0),
+    ("на обед был суп и салат", 0),
+    ("ремонт в ванной продлился две недели", 0),
+    ("друзья пригласили на день рождения", 0),
+    ("вечером гуляли по набережной", 0),
 ]
 
-words = sorted({w for text, _ in data for w in text.lower().split()})
+
+def tokenize(text):
+    return re.findall(r"\w+", text.lower())
+
+
+random.seed(0)
+random.shuffle(data)
+split = int(len(data) * 0.8)
+train_data, test_data = data[:split], data[split:]
+
+words = sorted({w for text, _ in train_data for w in tokenize(text)})
 word_to_id = {w: i for i, w in enumerate(words)}
+
 
 def to_vector(text):
     v = torch.zeros(len(words))
-    for w in text.lower().split():
+    for w in tokenize(text):
         if w in word_to_id:
             v[word_to_id[w]] = 1.0
     return v
 
-X = torch.stack([to_vector(t) for t, _ in data])
-y = torch.tensor([float(label) for _, label in data])
 
-#print(X.shape, y)
+def make_xy(pairs):
+    X = torch.stack([to_vector(t) for t, _ in pairs])
+    y = torch.tensor([float(label) for _, label in pairs])
+    return X, y
 
-import torch.nn.functional as F
+
+X_train, y_train = make_xy(train_data)
+X_test, y_test = make_xy(test_data)
 
 w = torch.zeros(len(words), requires_grad=True)
 b = torch.tensor(0.0, requires_grad=True)
 lr = 0.5
+l2 = 0.01
 
-for step in range(300):
-    logits = X @ w + b
-    loss = F.binary_cross_entropy_with_logits(logits, y)
+for step in range(500):
+    logits = X_train @ w + b
+    loss = F.binary_cross_entropy_with_logits(logits, y_train) + l2 * (w ** 2).sum()
     loss.backward()
     with torch.no_grad():
         w -= lr * w.grad
@@ -42,10 +136,29 @@ for step in range(300):
     w.grad.zero_()
     b.grad.zero_()
 
+
+def accuracy(X, y):
+    with torch.no_grad():
+        pred = (torch.sigmoid(X @ w + b) > 0.5).float()
+        return (pred == y).float().mean().item()
+
+
+print(f"примеров: {len(data)} (обучение {len(train_data)}, тест {len(test_data)})")
+print(f"словарь: {len(words)} слов")
+print(f"точность на обучении: {accuracy(X_train, y_train):.0%}")
+print(f"точность на тесте:    {accuracy(X_test, y_test):.0%}")
+
+pairs = sorted(zip(w.tolist(), words))
+print("\nсамые 'не Python':", [p[1] for p in pairs[:8]])
+print("самые 'Python':   ", [p[1] for p in pairs[-8:]])
+
+
 def about_python(text):
     with torch.no_grad():
         return torch.sigmoid(to_vector(text) @ w + b).item()
 
+
+print("\nПиши фразу, /exit для выхода\n")
 while True:
     text = input("Фраза > ")
     if text == "/exit":
