@@ -1,74 +1,145 @@
+# Sody
 
+Терминальный чат с моделями Ollama на Python.
 
-![prev](img/prev.png)
+Sody использует Rich для оформления интерфейса, сохраняет контекст текущего разговора и позволяет сохранять переписку в JSON-файлы.
 
-A simple console chat with a local LLM, written in Python. It runs through [Ollama](https://ollama.com), so it needs no internet connection and no API keys. The conversation is kept in memory, so the model remembers the context of the dialogue.
+## Возможности
 
-## Requirements
+- Терминальный интерфейс с цветами и рамками.
+- Отображение ответов с Markdown-разметкой.
+- Индикатор ожидания ответа модели.
+- Переключение установленных моделей командой `/model`.
+- Сохранение переписки при выходе через `/exit`.
+- Автоматическая нумерация файлов сессий.
+- Попытка запуска сервера Ollama, если он ещё не запущен.
 
-- Python 3.10 or newer
-- Ollama
-- About 2 GB of free disk space for the model
+## Установка
 
-## Installation
-
-### 1. Install Ollama
-
-Linux:
-
-```bash
-curl -fsSL https://ollama.com/install.sh | sh
-```
-
-On Arch Linux you can install it from the repositories:
+### 1. Склонируйте репозиторий
 
 ```bash
-sudo pacman -S ollama        # CPU
-sudo pacman -S ollama-cuda   # NVIDIA
+git clone https://github.com/EnotCoder/Sody.git
+cd Sody
 ```
 
-macOS and Windows: download the installer at https://ollama.com/download
-
-### 2. Start the Ollama server
+### 2. Создайте виртуальное окружение
 
 ```bash
-sudo systemctl enable --now ollama
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-If there is no system service, start it manually in a separate terminal:
+### 3. Установите зависимости
+
+```bash
+python -m pip install ollama rich
+```
+
+### 4. Установите Ollama и скачайте модель
+
+Сайт Ollama: https://ollama.com/download
+
+Если сервер ещё не работает, запустите его в отдельном терминале:
 
 ```bash
 ollama serve
 ```
 
-### 3. Download the model
+Скачайте модель, например:
 
 ```bash
 ollama pull llama3.2:3b
 ```
 
-### 4. Clone the project and install dependencies
+Проверьте список установленных моделей:
 
 ```bash
-git clone git@github.com:EnotCoder/Sody.git
-cd Sody
-python3 -m venv .venv
-source .venv/bin/activate
-pip install ollama
+ollama list
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate`.
+## Запуск
 
-## Usage
+В активированном виртуальном окружении выполните:
 
 ```bash
-python3 main.py
+python main.py
 ```
 
-Type your messages after the `Вы:` prompt. Enter `/exit` to quit.
+При запуске Sody:
 
-## How it works
+1. Проверяет доступность сервера Ollama.
+2. Если сервер недоступен, пытается запустить `ollama serve`.
+3. Выбирает уже загруженную в Ollama модель, если она есть среди установленных.
+4. Иначе выбирает первую установленную модель.
+5. Открывает чат.
 
-- All messages are stored in the `messages` list with the roles `user` and `assistant`.
-- On every request, the `ollama` library sends the whole list to the local server (`localhost:11434`).
-- The model's reply is appended to the history, so the dialogue keeps its context.
+Если установленных моделей нет, программа покажет подсказку и завершится.
+
+## Команды
+
+| Команда | Действие |
+| --- | --- |
+| `/model` | Показать установленные модели и выбрать другую |
+| `/exit` | Сохранить текущую переписку и закрыть программу |
+
+Остальной введённый текст отправляется выбранной модели. Пустой ввод пропускается.
+
+### Переключение модели
+
+Введите:
+
+```text
+/model
+```
+
+Затем укажите номер модели из списка.
+
+История текущего разговора сохраняется: новая модель продолжает ту же переписку.
+
+## Сохранение сессий
+
+Для сохранения переписки и выхода введите:
+
+```text
+/exit
+```
+
+Sody создаст папку `sessions` рядом с `main.py` и запишет историю в первый свободный файл:
+
+```text
+sessions/
+├── session_1.json
+├── session_2.json
+└── session_3.json
+```
+
+Каждый файл содержит сообщения пользователя и ответы модели:
+
+```json
+[
+    {
+        "role": "user",
+        "content": "Привет!"
+    },
+    {
+        "role": "assistant",
+        "content": "Привет! Чем могу помочь?"
+    }
+]
+```
+
+Существующие файлы не перезаписываются. Пустая переписка не сохраняется.
+
+Если при сохранении произошла ошибка, выход отменяется, а история остаётся в памяти программы.
+
+Папка `sessions/` исключена из Git через `.gitignore`, чтобы личные переписки не попадали в репозиторий.
+
+## Ограничения
+
+- Сохранение выполняется только по команде `/exit`.
+- Закрытие терминала, аварийное завершение или `Ctrl+C` не вызывают сохранение.
+- Загрузка сохранённых сессий пока не реализована.
+- Каждый запуск начинает новый разговор.
+- Ответ показывается целиком после завершения генерации, без потокового вывода.
+- Название использованной модели в файл сессии пока не записывается.
